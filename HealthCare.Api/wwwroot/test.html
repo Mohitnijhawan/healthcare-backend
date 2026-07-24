@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+</head>
+<body>
+
+    <h2>SignalR Test</h2>
+
+    <script>
+const connection = new signalR.HubConnectionBuilder()
+    .withUrl("http://localhost:5069/notificationHub")
+    .build();
+
+connection.on("ReceiveMessage", function (msg) {
+    alert("Message: " + msg);
+});
+
+connection.start().then(() => {
+    console.log("Connected");
+});
+    </script>
+
+</body>
+</html>

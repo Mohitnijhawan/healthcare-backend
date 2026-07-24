@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/api/">
+    <Project Path="HealthCare.Api/HealthCare.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/core/">
+    <Project Path="HealthCare.Application/HealthCare.Application.csproj" />
+    <Project Path="HealthCare.Domain/HealthCare.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/external/">
+    <Project Path="HealthCare.InfraStructure/HealthCare.InfraStructure.csproj" Id="82d5aa12-dfbf-43d8-9577-37f00a1bd4d0" />
+    <Project Path="HealthCare.Persistance/HealthCare.Persistance.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="HealthCare.Tests/HealthCare.Tests.csproj" Id="318e769d-b91b-4c36-b59e-2ce72b281571" />
+  </Folder>
+</Solution>
