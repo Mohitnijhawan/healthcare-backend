@@ -21,12 +21,18 @@ namespace HealthCare.Api.Controllers
         }
 
 
-
         [HttpPut("mark-read/{appointmentId}")]
         public async Task<Result<string>> MarkAsRead(Guid appointmentId)
         {
             return await chatMessageService.MarkMessageAsRead(appointmentId);
         }
+
+        [Authorize]
+        [HttpGet("messages/{appointmentId:guid}")]
+        public async Task<Result<IEnumerable<ChatMessageResponse>>> GetMessages(Guid appointmentId)
+        {
+            return await chatMessageService.GetMessages(appointmentId);
+         }
 
 
         [Authorize]

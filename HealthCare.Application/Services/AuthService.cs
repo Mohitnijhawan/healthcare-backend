@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using AutoMapper;
+using Google.Apis.Auth;
 using HealthCare.Application.Abstraction.AppEncryption;
 using HealthCare.Application.Abstraction.Cache;
 using HealthCare.Application.Abstraction.IEmailService;
@@ -16,10 +17,11 @@ using HealthCare.Application.Utility;
 using HealthCare.Domain.Entities;
 using HealthCare.Domain.Enums;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 
 namespace HealthCare.Application.Services
 {
-    public class AuthService(IAuthRepository authRepository,IMapper mapper,IUnitOfWork unitOfWork,IAppEncryption appencryption,IJWTProvider jWTProvider,IDoctorRepository doctorRepository,IPatientRepository patientRepository,IPrescriptionRepository prescriptionRepository,IAppointmentRepository appointmentRepository,IEmailService emailService,IEmailTemplateRenderer emailTemplateRenderer,ICacheService cacheService) : IAuthService
+    public class AuthService(IAuthRepository authRepository,IMapper mapper,IUnitOfWork unitOfWork,IAppEncryption appencryption,IJWTProvider jWTProvider,IDoctorRepository doctorRepository,IPatientRepository patientRepository,IPrescriptionRepository prescriptionRepository,IAppointmentRepository appointmentRepository,IEmailService emailService,IEmailTemplateRenderer emailTemplateRenderer,ICacheService cacheService,IConfiguration configuration) : IAuthService
     {
         private const string AuthCacheKey = "auth";
         public async Task<Result<string>> ForgotPassword(ForgotPasswordRequest model)
@@ -93,6 +95,76 @@ namespace HealthCare.Application.Services
                 response,
                 "Dashboard fetched successfully",
                 200);
+        }
+
+        public async Task<Result<LoginResponse>> GoogleLoginAsync(GoogleLoginRequest model)
+        {
+            var payload = await GoogleJsonWebSignature.ValidateAsync(
+                model.IdToken,
+                new GoogleJsonWebSignature.ValidationSettings
+                {
+                    Audience = new[]
+                    {
+                configuration["Google:ClientId"]
+                    }
+                });
+
+
+            var email = payload.Email;
+            var fullName = payload.Name;
+            var googleId = payload.Subject;
+
+
+            var user = await authRepository
+                .FirstOrDefaultAsync(x => x.Email == email);
+
+
+            if (user is null)
+            {
+                var password = Guid.NewGuid().ToString();
+
+                var salt = appencryption.GenerateSalt();
+
+                var passwordHash = appencryption.HashPassword(password, salt);
+
+
+                user = new User
+                {
+                    Email = email,
+                    FullName = fullName,
+                    GoogleId = googleId,
+                    PasswordHash = passwordHash,
+                    Salt = salt,
+                    UserRole = UserRole.Patient,
+                    IsActive = true
+                };
+
+
+                await authRepository.AddAsync(user);
+                await unitOfWork.SaveChangesAsync();
+            }
+
+
+            if (user.IsActive != true)
+            {
+                return Result<LoginResponse>.Failure(
+                    "Your Account Is Blocked, Contact Admin",
+                    StatusCodes.Status400BadRequest);
+            }
+
+
+            var loginResponse = new LoginResponse
+            {
+                UserId = user.Id,
+                Email = user.Email,
+                FullName = user.FullName,
+                UserRole = user.UserRole,
+                Token = jWTProvider.GenerateAuthToken(user)
+            };
+
+
+            return Result<LoginResponse>
+                .Success(loginResponse, "Google Login Successfully");
         }
         #region authentication
         public async Task<Result<LoginResponse>> Login(LoginRequest model)

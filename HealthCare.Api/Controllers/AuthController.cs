@@ -43,5 +43,12 @@ namespace HealthCare.Api.Controllers
         {
             return await authService.ResetPassword(model);
         }
+
+        [HttpPost("google-login")]
+        public async Task<Result<LoginResponse>> GoogleLoginAsync(GoogleLoginRequest model)
+        {
+            return await authService.GoogleLoginAsync(model);
+        }
+
     }
 }

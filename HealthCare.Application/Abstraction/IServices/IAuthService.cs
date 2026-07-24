@@ -14,5 +14,7 @@ namespace HealthCare.Application.Abstraction.IServices
         Task<Result<string>> ForgotPassword(ForgotPasswordRequest model);
         Task<Result<string>> ResetPassword(ResetPasswordRequest model);
 
+        Task<Result<LoginResponse>> GoogleLoginAsync(GoogleLoginRequest model);
+
     }
 }

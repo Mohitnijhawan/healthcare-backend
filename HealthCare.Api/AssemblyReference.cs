@@ -58,7 +58,7 @@ namespace HealthCare.Api
             }).AddJwtBearer(options =>
             {
                 options.RequireHttpsMetadata = false;
-                options.MapInboundClaims = false;
+                //options.MapInboundClaims = false;
                 options.SaveToken = true;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -80,8 +80,9 @@ namespace HealthCare.Api
 
                         var path = context.HttpContext.Request.Path;
 
-                        if (!string.IsNullOrEmpty(accessToken) &&--
-                            path.StartsWithSegments("/notificationHub") || path.StartsWithSegments("/chatHub") ) 
+                        if (!string.IsNullOrEmpty(accessToken) &&
+      (path.StartsWithSegments("/notificationHub") ||
+       path.StartsWithSegments("/chatHub")))
                         {
                             context.Token = accessToken;
                         }

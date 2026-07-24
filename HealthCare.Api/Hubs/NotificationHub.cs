@@ -10,6 +10,11 @@ namespace HealthCare.Api.Hubs
         {
             Console.WriteLine($"Connected: {Context.ConnectionId}");
             Console.WriteLine($"UserIdentifier: {Context.UserIdentifier}");
+            foreach (var claim in Context.User!.Claims)
+            {
+                Console.WriteLine($"{claim.Type} hhhhhh : {claim.Value}");
+            }
+
 
             await base.OnConnectedAsync();
         }

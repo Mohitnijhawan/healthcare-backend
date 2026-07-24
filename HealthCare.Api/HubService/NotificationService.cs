@@ -14,11 +14,11 @@ namespace HealthCare.Api.HubService
         }
         public async Task SendNotification(string userId, string message)
         {
-            Console.WriteLine("Before SendAsync");
+            Console.WriteLine($"Sending to User: {userId}");
 
-            await _hub.Clients.All.SendAsync("ReceiveNotification",message);
-
-            Console.WriteLine("After SendAsync");
+            await _hub.Clients
+    .User(userId)
+    .SendAsync("ReceiveNotification", message);
         }
     }
 }

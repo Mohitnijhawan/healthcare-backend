@@ -20,6 +20,9 @@ namespace HealthCare.Domain.Entities
 
         public int? ConfirmationCode {  get; set; }
 
+
+        public string? GoogleId { get; set; }
+
         public ICollection<Doctor> Doctors { get; set; }
         public ICollection<Patient> Patients { get; set; }
 
